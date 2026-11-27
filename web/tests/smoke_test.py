@@ -38,11 +38,11 @@ def csrf(client, path: str) -> str:
     return match.group(1)
 
 
-def login(client, person_id: int = 1):
+def login(client, name: str = "Dr Guillaume Fahrni"):
     token = csrf(client, "/qui-es-tu")
     return client.post(
         "/qui-es-tu",
-        data={"csrf": token, "person_id": str(person_id)},
+        data={"csrf": token, "new_name": name},
         follow_redirects=True,
     )
 
@@ -55,10 +55,10 @@ def main() -> None:
     check(response.status_code == 200 and response.data == b"ok", "healthz répond ok")
 
     response = client.get("/")
-    check(response.status_code == 302, "le fil exige de choisir un nom")
+    check(response.status_code == 302, "le fil exige de saisir un nom")
 
     response = login(client)
-    check(response.status_code == 200, "connexion par choix de nom")
+    check(response.status_code == 200, "connexion par saisie du nom")
     check("Méningiome frontal gauche" in response.get_data(as_text=True), "le fil contient les cas de démo")
 
     response = client.get("/bibliotheque")
@@ -151,7 +151,7 @@ def main() -> None:
     check(response.status_code == 200 and "Privé" in response.get_data(as_text=True), "passage en privé")
 
     other = rad.app.test_client()
-    login(other, person_id=2)
+    login(other, name="Dr Sophie Martin")
     check(other.get(f"/cas/{case_id}").status_code == 404, "cas privé invisible pour un autre")
     check("Cas de test modifié" not in other.get("/").get_data(as_text=True), "cas privé absent du fil des autres")
 
@@ -170,6 +170,11 @@ def main() -> None:
         client.post(f"/cas/demo-01/reaction", data={"csrf": "faux", "emoji": "👍"}).status_code == 400,
         "CSRF refusé",
     )
+
+    # Nom libre : création d'une personne inconnue.
+    newcomer = rad.app.test_client()
+    response = login(newcomer, name="Dr Test Libre")
+    check(response.status_code == 200 and "Dr Test Libre" in response.get_data(as_text=True), "nom libre créé")
 
     # Réinitialisation.
     token = csrf(client, "/")

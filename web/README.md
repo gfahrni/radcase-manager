@@ -22,9 +22,9 @@ postes, aucune mise à jour GitHub, aucun accès Internet.
 - **Réactions anonymes** : un emoji au plus par personne et par cas ; seuls les
   compteurs sont affichés.
 - **Unités** : vocabulaire partagé, ajout libre.
-- **Identité** : choix d'un nom au premier passage, mémorisé par un cookie
-  signé. En production, un en-tête `REMOTE_USER` fourni par le reverse proxy
-  remplacera ce choix.
+- **Identité** : un champ libre « Votre nom » au premier passage, mémorisé par
+  un cookie signé. En production, un en-tête `REMOTE_USER` fourni par le
+  reverse proxy remplacera cette saisie.
 
 ## Lancer sur un Mac
 

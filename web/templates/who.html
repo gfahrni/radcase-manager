@@ -7,35 +7,35 @@
     <img src="{{ url_for('static', filename='logo.png') }}" alt="" class="who-logo">
     <h1>Qui êtes-vous ?</h1>
     <p class="who-intro">
-      La démo ne demande pas de mot de passe. Choisissez votre nom : il servira
-      à signer vos cas et vos réactions.
+      Entrez votre nom : il servira à signer vos cas et vos réactions.
+      La démo ne demande pas de mot de passe.
     </p>
 
-    <form method="post" action="{{ url_for('who') }}" class="who-list">
+    <form method="post" action="{{ url_for('who') }}" class="who-form">
       <input type="hidden" name="csrf" value="{{ csrf_token() }}">
       <input type="hidden" name="next" value="{{ next }}">
-      {% for person in persons %}
-      <button type="submit" name="person_id" value="{{ person.id }}" class="who-item">
-        <span class="avatar" aria-hidden="true">{{ person.display_name|initials }}</span>
-        <span class="who-name">{{ person.display_name }}</span>
-        <span class="who-arrow">→</span>
-      </button>
-      {% endfor %}
+      <label for="new_name">Votre nom</label>
+      <input
+        type="text"
+        id="new_name"
+        name="new_name"
+        maxlength="80"
+        placeholder="Prénom Nom — ex. : Dr Guillaume Fahrni"
+        autocomplete="name"
+        required
+        autofocus
+      >
+      <button type="submit" class="btn primary">Entrer</button>
     </form>
 
-    <details class="who-add">
-      <summary>Je ne suis pas dans la liste</summary>
-      <form method="post" action="{{ url_for('who') }}" class="who-add-form">
-        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
-        <input type="hidden" name="next" value="{{ next }}">
-        <input type="text" name="new_name" maxlength="80" placeholder="Prénom Nom" required>
-        <button type="submit" class="btn">Entrer</button>
-      </form>
-    </details>
+    <p class="who-hint">
+      Pour la démo : Dr Guillaume Fahrni, Dr Sophie Martin,
+      Dr Léa Bernard ou Dr Marc Rossier.
+    </p>
 
     <p class="who-note">
-      En production, cette étape disparaît : le navigateur transmet
-      automatiquement l'identité Windows du domaine RAD via le reverse proxy.
+      En production, ce champ disparaît : l'application récupère automatiquement
+      le nom d'utilisateur de la session Windows du domaine RAD.
     </p>
   </div>
 

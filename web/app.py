@@ -1050,35 +1050,44 @@ def units():
 
 @app.route("/qui-es-tu", methods=["GET", "POST"])
 def who():
-    db = get_db()
+    """Démo : l'utilisateur saisit librement son nom.
+
+    En production, cette étape disparaît : le reverse proxy transmet le nom de
+    la session Windows du domaine RAD (SSO), et l'application le reprend sans
+    champ à remplir.
+    """
     if request.method == "POST":
-        person = None
-        person_id = request.form.get("person_id")
-        new_name = (request.form.get("new_name") or "").strip()
-        if person_id and person_id.isdigit():
-            person = db.execute(
-                "SELECT * FROM persons WHERE id = ?", (int(person_id),)
-            ).fetchone()
-        elif new_name:
-            if len(new_name) > 80:
-                flash("Nom trop long (80 caractères max).", "error")
-                return redirect(url_for("who"))
-            username = slugify(new_name)
+        db = get_db()
+        name = " ".join((request.form.get("new_name") or "").split())
+        if not name:
+            flash("Entrez votre nom.", "error")
+            return redirect(url_for("who"))
+        if len(name) > 80:
+            flash("Nom trop long (80 caractères max).", "error")
+            return redirect(url_for("who"))
+
+        # Même nom (à la casse près) = même personne : on la réutilise.
+        person = db.execute(
+            "SELECT * FROM persons WHERE display_name = ? COLLATE NOCASE",
+            (name,),
+        ).fetchone()
+        if person is None:
+            base = slugify(name)
+            username = base
+            suffix = 2
+            while db.execute(
+                "SELECT 1 FROM persons WHERE username = ?", (username,)
+            ).fetchone():
+                username = f"{base}-{suffix}"
+                suffix += 1
+            db.execute(
+                "INSERT INTO persons (username, display_name, created_at) VALUES (?, ?, ?)",
+                (username, name, now_iso()),
+            )
+            db.commit()
             person = db.execute(
                 "SELECT * FROM persons WHERE username = ?", (username,)
             ).fetchone()
-            if person is None:
-                db.execute(
-                    "INSERT INTO persons (username, display_name, created_at) VALUES (?, ?, ?)",
-                    (username, new_name, now_iso()),
-                )
-                db.commit()
-                person = db.execute(
-                    "SELECT * FROM persons WHERE username = ?", (username,)
-                ).fetchone()
-        if person is None:
-            flash("Choisissez un nom dans la liste.", "error")
-            return redirect(url_for("who"))
 
         session["person_id"] = person["id"]
         session["csrf"] = secrets.token_urlsafe(32)
@@ -1089,14 +1098,7 @@ def who():
             target = url_for("feed")
         return redirect(target)
 
-    persons = db.execute(
-        "SELECT * FROM persons ORDER BY display_name COLLATE NOCASE"
-    ).fetchall()
-    return render_template(
-        "who.html",
-        persons=persons,
-        next=request.args.get("next", ""),
-    )
+    return render_template("who.html", next=request.args.get("next", ""))
 
 
 @app.get("/changer")
