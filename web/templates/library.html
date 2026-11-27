@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Bibliothèque · {{ APP_NAME }}{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Bibliothèque</h1>
+    <p class="page-sub">{{ total }} cas visibles · triés par {{ 'titre' if tri == 'titre' else 'date' }}</p>
+  </div>
+  <a href="{{ url_for('new_case') }}" class="btn primary">＋ Nouveau cas</a>
+</div>
+
+<form method="get" action="{{ url_for('library') }}" class="toolbar">
+  <input type="search" name="q" value="{{ request.args.get('q', '') }}" placeholder="Rechercher un titre, un mot-clé…" aria-label="Recherche rapide">
+  <select name="unite" aria-label="Unité">
+    <option value="">Toutes les unités</option>
+    {% for unit in units_nav %}
+    <option value="{{ unit.name }}" {{ 'selected' if request.args.get('unite') == unit.name }}>{{ unit.emoji }} {{ unit.name }}</option>
+    {% endfor %}
+  </select>
+  <input type="hidden" name="tri" value="{{ tri }}">
+  <input type="hidden" name="ordre" value="{{ ordre }}">
+  <button type="submit" class="btn">Filtrer</button>
+  {% if request.args.get('q') or request.args.get('unite') %}
+  <a href="{{ url_for('library') }}" class="btn ghost">Réinitialiser</a>
+  {% endif %}
+</form>
+
+<div class="lib-head" aria-hidden="true">
+  <span class="lib-thumb-col"></span>
+  <a href="{{ sort_links.titre }}" class="lib-sort {{ 'active' if tri == 'titre' }}">Titre {% if tri == 'titre' %}<span>{{ '↑' if ordre == 'asc' else '↓' }}</span>{% endif %}</a>
+  <a href="{{ sort_links.date }}" class="lib-sort {{ 'active' if tri == 'date' }}">Date {% if tri == 'date' %}<span>{{ '↑' if ordre == 'asc' else '↓' }}</span>{% endif %}</a>
+</div>
+
+{% if cases %}
+<ul class="lib-list">
+  {% for case in cases %}
+  <li>
+    <a class="lib-row" href="{{ url_for('case_detail', case_id=case.id) }}">
+      <span class="lib-thumb">
+        {% if case.image_filename %}
+        <img src="{{ url_for('media', case_id=case.id) }}" alt="" loading="lazy">
+        {% else %}
+        <span class="no-image">{{ CASE_TYPES.get(case.case_type, '📄') }}</span>
+        {% endif %}
+      </span>
+      <span class="lib-main">
+        <span class="lib-title">{{ case.title }}</span>
+        <span class="lib-meta">
+          {% for unit in case.units %}<span class="chip small">{{ unit.emoji }} {{ unit.name }}</span>{% endfor %}
+          <span>{{ case.author_name }}</span>
+          {% if case.request_number %}<span class="req">{{ case.request_number }}</span>{% endif %}
+        </span>
+      </span>
+      <span class="lib-side">
+        <span class="badge type-{{ case.case_type|lower|replace(' ', '-') }}">{{ CASE_TYPES.get(case.case_type, '📄') }} {{ case.case_type }}</span>
+        <span class="lib-date">{{ case.created_at|frdate }}</span>
+      </span>
+    </a>
+  </li>
+  {% endfor %}
+</ul>
+
+{% if pages > 1 %}
+<nav class="pager" aria-label="Pagination">
+  {% if prev_url %}<a href="{{ prev_url }}" class="btn ghost">← Précédent</a>{% else %}<span></span>{% endif %}
+  <span class="pager-info">Page {{ page }} sur {{ pages }}</span>
+  {% if next_url %}<a href="{{ next_url }}" class="btn ghost">Suivant →</a>{% else %}<span></span>{% endif %}
+</nav>
+{% endif %}
+
+{% else %}
+<div class="empty">
+  <div class="empty-icon">📚</div>
+  <h2>Aucun cas</h2>
+  <p>Modifiez les filtres ou créez un nouveau cas.</p>
+  <a href="{{ url_for('new_case') }}" class="btn primary">Créer un cas</a>
+</div>
+{% endif %}
+{% endblock %}

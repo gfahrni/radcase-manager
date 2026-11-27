@@ -13,3 +13,9 @@ settings_data/
 # local `archive/README.md` (les anciennes versions vivent sur GitHub, par tag
 # et release). Voir AGENTS.md.
 archive/
+
+# Démo web intranet : dépendances et artefacts locaux, jamais versionnés.
+web/data/
+web/vendor/
+web/build_cache/
+web/dist/

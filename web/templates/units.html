@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Unités · {{ APP_NAME }}{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Unités</h1>
+    <p class="page-sub">Vocabulaire partagé du service. Tout le monde peut ajouter une unité.</p>
+  </div>
+  <a href="{{ url_for('feed') }}" class="btn ghost">← Retour au fil</a>
+</div>
+
+<div class="units-page">
+  <div class="panel">
+    <h2>Unités existantes</h2>
+    <ul class="unit-list">
+      {% for unit in units %}
+      <li>
+        <span class="unit-emoji">{{ unit.emoji or '🏷️' }}</span>
+        <span class="unit-name">{{ unit.name }}</span>
+        <span class="unit-count">{{ unit.n }} cas</span>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <div class="panel">
+    <h2>Ajouter une unité</h2>
+    <form method="post" action="{{ url_for('units') }}" class="stack-form">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <div class="field">
+        <label for="unit-name">Nom</label>
+        <input type="text" id="unit-name" name="name" maxlength="60" required placeholder="Ex. : Sénologie">
+      </div>
+      <div class="field">
+        <label for="unit-emoji">Emoji (optionnel)</label>
+        <input type="text" id="unit-emoji" name="emoji" maxlength="4" placeholder="🎗️">
+      </div>
+      <button type="submit" class="btn primary">Ajouter</button>
+    </form>
+    <p class="muted small">Les unités ne peuvent pas encore être renommées ni supprimées dans la démo.</p>
+  </div>
+</div>
+{% endblock %}

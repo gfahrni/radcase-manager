@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Modifier le cas' if case else 'Nouveau cas' }} · {{ APP_NAME }}{% endblock %}
+
+{% block content %}
+<div class="form-page">
+  <div class="page-head compact">
+    <div>
+      <h1>{{ 'Modifier le cas' if case else 'Nouveau cas' }}</h1>
+      <p class="page-sub">{{ 'Corrigez les informations ou remplacez l’image.' if case else 'Collez une capture du PACS, décrivez le cas, enregistrez.' }}</p>
+    </div>
+  </div>
+
+  {% if errors %}
+  <div class="form-errors" role="alert">
+    {% for error in errors %}<p>{{ error }}</p>{% endfor %}
+  </div>
+  {% endif %}
+
+  <form method="post" enctype="multipart/form-data" class="case-form" data-case-form
+        action="{{ url_for('edit_case', case_id=case.id) if case else url_for('new_case') }}">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+
+    <div class="field">
+      <label for="title">Titre <span class="required">*</span></label>
+      <input type="text" id="title" name="title" maxlength="200" required
+             value="{{ form.title }}" placeholder="Ex. : Méningiome frontal gauche" autofocus>
+    </div>
+
+    <div class="field">
+      <label for="description">Description</label>
+      <textarea id="description" name="description" rows="7"
+                placeholder="Contexte clinique, constatations, point d'enseignement…">{{ form.description }}</textarea>
+    </div>
+
+    <div class="field">
+      <span class="field-label">Image</span>
+      <div class="upload" id="dropzone">
+        <input type="file" name="image" id="image-input" accept="image/png,image/jpeg,image/webp" class="sr-only">
+        {% if current_image_url %}
+        <img id="image-preview" src="{{ current_image_url }}" alt="Image actuelle">
+        {% else %}
+        <img id="image-preview" alt="Aperçu" hidden>
+        {% endif %}
+        <div class="drop-hint {{ 'compact' if current_image_url }}">
+          <strong>Coller une capture</strong> (Ctrl+V / ⌘V) ou glisser une image ici.
+          <span>Ou <label for="image-input" class="link">choisir un fichier</label> · JPEG, PNG ou WebP, 20 Mo max.</span>
+          {% if current_image_url %}<span class="muted">Laisser vide pour conserver l’image actuelle.</span>{% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="field">
+        <label for="case_type">Type de cas</label>
+        <select id="case_type" name="case_type">
+          {% for name, emoji in CASE_TYPES.items() %}
+          <option value="{{ name }}" {{ 'selected' if form.case_type == name }}>{{ emoji }} {{ name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="visibility">Visibilité</label>
+        <select id="visibility" name="visibility">
+          {% for value, label in VISIBILITIES.items() %}
+          <option value="{{ value }}" {{ 'selected' if form.visibility == value }}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="request_number">N° de demande</label>
+        <input type="text" id="request_number" name="request_number" maxlength="40"
+               value="{{ form.request_number }}" placeholder="L12345678">
+      </div>
+    </div>
+
+    <fieldset class="field units-field">
+      <legend>Unités</legend>
+      <div class="units-grid">
+        {% for unit in all_units %}
+        <label class="check">
+          <input type="checkbox" name="units" value="{{ unit.id }}" {{ 'checked' if unit.id in form.unit_ids }}>
+          <span>{{ unit.emoji }} {{ unit.name }}</span>
+        </label>
+        {% endfor %}
+      </div>
+      <a href="{{ url_for('units') }}" class="link small">Ajouter une unité</a>
+    </fieldset>
+
+    <div class="form-actions">
+      <button type="submit" class="btn primary">{{ 'Enregistrer les modifications' if case else 'Enregistrer le cas' }}</button>
+      <a class="btn ghost" href="{{ url_for('case_detail', case_id=case.id) if case else url_for('feed') }}">Annuler</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

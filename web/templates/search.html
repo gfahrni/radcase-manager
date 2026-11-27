@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}Recherche avancée · {{ APP_NAME }}{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Recherche avancée</h1>
+    <p class="page-sub">Croisez unité, auteur, période, type et texte. Export CSV des résultats.</p>
+  </div>
+  {% if searched %}
+  <a class="btn" href="{{ url_for('export_csv') }}{% if export_query %}?{{ export_query }}{% endif %}">⬇ Exporter en CSV</a>
+  {% endif %}
+</div>
+
+<form method="get" action="{{ url_for('search') }}" class="search-form">
+  <div class="search-grid">
+    <div class="field span-2">
+      <label for="q">Texte</label>
+      <input type="search" id="q" name="q" value="{{ args.get('q', '') }}"
+             placeholder="Titre, description, numéro de demande…">
+    </div>
+
+    <div class="field">
+      <label for="auteur">Auteur</label>
+      <input type="text" id="auteur" name="auteur" value="{{ args.get('auteur', '') }}" placeholder="Nom…">
+    </div>
+
+    <div class="field">
+      <label for="unite">Unité</label>
+      <select id="unite" name="unite">
+        <option value="">Toutes</option>
+        {% for unit in units_nav %}
+        <option value="{{ unit.name }}" {{ 'selected' if args.get('unite') == unit.name }}>{{ unit.emoji }} {{ unit.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="visibilite">Collection</label>
+      <select id="visibilite" name="visibilite">
+        <option value="">Publique + privée</option>
+        <option value="public" {{ 'selected' if args.get('visibilite') == 'public' }}>Publique</option>
+        <option value="private" {{ 'selected' if args.get('visibilite') == 'private' }}>Privée</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="du">Du</label>
+      <input type="date" id="du" name="du" value="{{ args.get('du', '') }}">
+    </div>
+
+    <div class="field">
+      <label for="au">Au</label>
+      <input type="date" id="au" name="au" value="{{ args.get('au', '') }}">
+    </div>
+  </div>
+
+  <div class="search-bottom">
+    <fieldset class="inline-fieldset">
+      <legend>Type de cas</legend>
+      {% for name, emoji in CASE_TYPES.items() %}
+      <label class="check">
+        <input type="checkbox" name="type" value="{{ name }}" {{ 'checked' if name in types_selected }}>
+        <span>{{ emoji }} {{ name }}</span>
+      </label>
+      {% endfor %}
+    </fieldset>
+
+    <label class="check ocr-check">
+      <input type="checkbox" name="ocr" value="1" {{ 'checked' if args.get('ocr') == '1' }}>
+      <span>Inclure le texte OCR</span>
+    </label>
+
+    <div class="search-actions">
+      <button type="submit" class="btn primary">Rechercher</button>
+      <a href="{{ url_for('search') }}" class="btn ghost">Réinitialiser</a>
+    </div>
+  </div>
+</form>
+
+{% if searched %}
+  <div class="results-head">
+    <strong>{{ results|length }}</strong> résultat{{ 's' if results|length != 1 }}
+    {% if results|length >= 200 %}<span class="muted">(200 premiers)</span>{% endif %}
+  </div>
+
+  {% if results %}
+  <div class="feed-grid">
+    {% for case in results %}
+      {% include "_card.html" %}
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty">
+    <div class="empty-icon">🔎</div>
+    <h2>Aucun résultat</h2>
+    <p>Élargissez la période, retirez un filtre ou vérifiez l'orthographe.</p>
+  </div>
+  {% endif %}
+{% else %}
+<div class="empty soft">
+  <div class="empty-icon">🔎</div>
+  <h2>Que cherchez-vous ?</h2>
+  <p>Par exemple : « embolie » sur les 30 derniers jours, ou tous les cas de Neuro de Dr Martin.</p>
+</div>
+{% endif %}
+{% endblock %}

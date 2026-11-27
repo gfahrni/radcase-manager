@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ APP_NAME }}{% endblock %}</title>
+  <meta name="description" content="RadCase — bibliothèque de cas radiologiques du service.">
+  <link rel="icon" href="{{ url_for('static', filename='logo.png') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="{{ url_for('feed') if current_person else url_for('who') }}">
+        <img src="{{ url_for('static', filename='logo.png') }}" alt="">
+        <span>RadCase</span>
+      </a>
+
+      {% if current_person %}
+      <nav class="main-nav" aria-label="Navigation principale">
+        <a href="{{ url_for('feed') }}" class="{{ 'active' if request.endpoint == 'feed' }}" {% if request.endpoint == 'feed' %}aria-current="page"{% endif %}>Fil</a>
+        <a href="{{ url_for('library') }}" class="{{ 'active' if request.endpoint == 'library' }}" {% if request.endpoint == 'library' %}aria-current="page"{% endif %}>Bibliothèque</a>
+        <a href="{{ url_for('search') }}" class="{{ 'active' if request.endpoint == 'search' }}" {% if request.endpoint == 'search' %}aria-current="page"{% endif %}>Recherche</a>
+        <a href="{{ url_for('new_case') }}" class="nav-cta {{ 'active' if request.endpoint == 'new_case' }}">＋ Nouveau cas</a>
+      </nav>
+      <div class="user-chip">
+        <span class="avatar" aria-hidden="true">{{ current_person.display_name|initials }}</span>
+        <span class="user-name">{{ current_person.display_name }}</span>
+        <a href="{{ url_for('switch_user') }}" class="user-switch" title="Changer d'utilisateur">Changer</a>
+      </div>
+      {% endif %}
+    </div>
+  </header>
+
+  {% if demo_mode and current_person %}
+  <div class="demo-banner">
+    <div class="demo-banner-inner">
+      <span><strong>Démo</strong> — données fictives, aucune donnée patient. Identité déclarative, sans mot de passe.</span>
+      <form method="post" action="{{ url_for('reset_demo') }}" onsubmit="return confirm('Réinitialiser toutes les données de démonstration ?');">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <button type="submit" class="link">Réinitialiser la démo</button>
+      </form>
+    </div>
+  </div>
+  {% endif %}
+
+  <main class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+      <div class="flashes" aria-live="polite">
+        {% for category, message in messages %}
+        <div class="flash {{ category }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <span>{{ APP_NAME }} · prototype intranet {{ APP_VERSION }}</span>
+      <span>Flask + SQLite · données fictives de démonstration</span>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

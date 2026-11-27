@@ -1,0 +1,26 @@
+<article class="card">
+  <a class="card-media" href="{{ url_for('case_detail', case_id=case.id) }}" tabindex="-1" aria-hidden="true">
+    {% if case.image_filename %}
+      <img src="{{ url_for('media', case_id=case.id) }}" alt="" loading="lazy">
+    {% else %}
+      <div class="no-image">{{ CASE_TYPES.get(case.case_type, '📄') }}</div>
+    {% endif %}
+  </a>
+  <div class="card-body">
+    <div class="card-kicker">
+      <span class="badge type-{{ case.case_type|lower|replace(' ', '-') }}">{{ CASE_TYPES.get(case.case_type, '📄') }} {{ case.case_type }}</span>
+      <span class="kicker-text">{{ case.units|map(attribute='name')|join(' · ') or 'Sans unité' }} <span class="dot">·</span> {{ case.created_at|relative }}</span>
+    </div>
+    <h2 class="card-title">
+      <a href="{{ url_for('case_detail', case_id=case.id) }}">{{ case.title }}</a>
+    </h2>
+    {% if case.description %}
+    <p class="excerpt">{{ case.description|truncate(165, true, '…') }}</p>
+    {% endif %}
+    <div class="card-meta">
+      <span class="author">{{ case.author_name }}</span>
+      {% if case.request_number %}<span class="req" title="Numéro de demande">{{ case.request_number }}</span>{% endif %}
+    </div>
+    {% include "_reactions.html" %}
+  </div>
+</article>

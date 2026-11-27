@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Fil d'actualité · {{ APP_NAME }}{% endblock %}
+
+{% block content %}
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-block">
+      <h2 class="sidebar-title">Unités</h2>
+      <nav class="unit-nav" aria-label="Filtrer par unité">
+        <a href="{{ url_for('feed') }}" class="unit-link {{ 'active' if not selected_unit }}">
+          <span>Tout</span><span class="unit-count">{{ total_all }}</span>
+        </a>
+        {% for unit in units_nav %}
+        <a href="{{ url_for('feed', unite=unit.name) }}" class="unit-link {{ 'active' if selected_unit == unit.name }}">
+          <span>{{ unit.emoji }} {{ unit.name }}</span><span class="unit-count">{{ unit_counts.get(unit.name, 0) }}</span>
+        </a>
+        {% endfor %}
+      </nav>
+      <a href="{{ url_for('units') }}" class="sidebar-manage">Gérer les unités</a>
+    </div>
+
+    <div class="sidebar-note">
+      <strong>Prototype</strong>
+      <p>Les cas sont dans une base SQLite sur le serveur, les images sur son disque. Rien à installer sur les postes.</p>
+    </div>
+  </aside>
+
+  <section class="main-col">
+    <div class="page-head">
+      <div>
+        <h1>Fil d'actualité</h1>
+        <p class="page-sub">
+          {% if selected_unit %}Cas de l'unité <strong>{{ selected_unit }}</strong>{% else %}Les derniers cas du service{% endif %}
+          · {{ total }} cas
+        </p>
+      </div>
+      <a href="{{ url_for('new_case') }}" class="btn primary">＋ Nouveau cas</a>
+    </div>
+
+    {% if cases %}
+    <div class="feed-grid">
+      {% for case in cases %}
+        {% include "_card.html" %}
+      {% endfor %}
+    </div>
+
+    {% if pages > 1 %}
+    <nav class="pager" aria-label="Pagination">
+      {% if prev_url %}<a href="{{ prev_url }}" class="btn ghost">← Précédent</a>{% else %}<span></span>{% endif %}
+      <span class="pager-info">Page {{ page }} sur {{ pages }}</span>
+      {% if next_url %}<a href="{{ next_url }}" class="btn ghost">Suivant →</a>{% else %}<span></span>{% endif %}
+    </nav>
+    {% endif %}
+
+    {% else %}
+    <div class="empty">
+      <div class="empty-icon">🫥</div>
+      <h2>Aucun cas pour l'instant</h2>
+      <p>Ajoutez le premier cas de cette unité, ou revenez à « Tout ».</p>
+      <a href="{{ url_for('new_case') }}" class="btn primary">Créer un cas</a>
+    </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

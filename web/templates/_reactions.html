@@ -1,0 +1,27 @@
+<div class="reactions" aria-label="Réactions anonymes">
+  {% for emoji in EMOJIS %}
+    {% set count = case.reaction_counts.get(emoji, 0) %}
+    {% if count or case.my_reaction == emoji %}
+    <form method="post" action="{{ url_for('react', case_id=case.id) }}" class="reaction-form">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <input type="hidden" name="emoji" value="{{ emoji }}">
+      <button type="submit" class="reaction {{ 'mine' if case.my_reaction == emoji }}" title="{{ EMOJI_LABELS[emoji] }}{{ ' — cliquer pour retirer' if case.my_reaction == emoji else '' }}">
+        <span class="reaction-emoji">{{ emoji }}</span>{% if count %}<span class="reaction-count">{{ count }}</span>{% endif %}
+      </button>
+    </form>
+    {% endif %}
+  {% endfor %}
+
+  <details class="reaction-add">
+    <summary title="Ajouter une réaction" aria-label="Ajouter une réaction">＋</summary>
+    <div class="reaction-palette">
+      {% for emoji in EMOJIS %}
+      <form method="post" action="{{ url_for('react', case_id=case.id) }}" class="reaction-form">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <input type="hidden" name="emoji" value="{{ emoji }}">
+        <button type="submit" class="palette-emoji" title="{{ EMOJI_LABELS[emoji] }}">{{ emoji }}</button>
+      </form>
+      {% endfor %}
+    </div>
+  </details>
+</div>
