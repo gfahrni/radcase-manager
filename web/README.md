@@ -114,6 +114,15 @@ Les points à traiter, dans l'ordre :
 - Le serveur de développement Flask affiche un avertissement : c'est normal
   pour une démo locale.
 
+## Validation
+
+Les deux archives ont été extraites et lancées sur macOS, et les parcours
+principaux ont été vérifiés dans un navigateur (fil, détail, formulaire,
+réactions, plein écran, mode sombre, mobile). La variante Windows embarque
+Python 3.12 et le même code, mais n'a pas pu être exécutée sur une machine
+Windows dans cet environnement : un premier lancement chez l'IT reste
+nécessaire pour valider le lanceur `run.bat`.
+
 ## Tests
 
 ```bash
