@@ -4236,10 +4236,17 @@ class MainWindow(QMainWindow):
             edit_action.setToolTip(tip)
             delete_action.setToolTip(tip)
 
-        edit_action.triggered.connect(lambda c=case: self.start_edit(c))
-        delete_action.triggered.connect(
-            lambda c=case: self._delete_case(c, origin=origin)
+        # ``triggered`` transmet le booléen ``checked`` : sans ``_checked`` en
+        # premier paramètre, PySide6 l'injecterait dans ``c`` (cas = False) et
+        # l'exception, avalée par Qt, rendait le clic sans effet.
+        edit_action.triggered.connect(
+            lambda _checked=False, c=case: self.start_edit(c)
         )
+        delete_action.triggered.connect(
+            lambda _checked=False, c=case: self._delete_case(c, origin=origin)
+        )
+        # Sans cela, l'infobulle des entrées grisées n'est jamais affichée.
+        menu.setToolTipsVisible(True)
         menu.exec(global_pos)
 
     def _delete_case(self, case: storage.Case, *, origin: str) -> None:
